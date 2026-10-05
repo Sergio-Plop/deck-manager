@@ -1,0 +1,1 @@
+insert into card(id,card_name,card_type,element_type,hp) values(1231, 'Charmander', 'Pokemon', 'Fire', 60);
