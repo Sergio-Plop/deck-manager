@@ -1,10 +1,7 @@
 package pkmn.decks.cardfinder.manager;
 
 import org.springframework.stereotype.Component;
-import pkmn.decks.cardfinder.constants.CardRelations;
-import pkmn.decks.cardfinder.constants.RelationTypes;
 import pkmn.decks.cardfinder.entities.Card;
-import pkmn.decks.cardfinder.entities.Relation;
 
 import java.util.*;
 
@@ -28,7 +25,7 @@ public class CardResource {
 
     public Card createCard(Card card){
 
-        if (!Objects.isNull(card.getRelatedCards()) && !card.getRelatedCards().isEmpty()){
+        if (!Objects.isNull(card.getRelatedCardIds()) && !card.getRelatedCardIds().isEmpty()){
             persistRelations(card);
         }
         return cardRepository.save(card);
@@ -50,57 +47,22 @@ public class CardResource {
 
     private void persistRelations(Card card){
 
-        HashMap<Integer, CardRelations> cardRelations = card.getRelatedCards();
+        Set<Integer> cardIds = card.getRelatedCardIds();
+        cardRepository.save(card);
 
-        Set<Relation> relatedTo = new HashSet<>();
-        Set<Relation> relatesFrom = new HashSet<>();
-
-        cardRelations.forEach((relatedId, relationType) -> {
-
-            Card relatedCard = cardRepository.findById(relatedId).get();
-
-            switch (relationType) {
-                case EVOLVES_FROM:
-                    relatesFrom.add(new Relation(relatedCard, card, RelationTypes.EVOLVES_TO));
-                    break;
-
-                case EVOLVES_TO:
-                    relatedTo.add(new Relation(card, relatedCard, RelationTypes.EVOLVES_TO));
-                    break;
-
-                case AFFECTS:
-                    relatedTo.add(new Relation(card, relatedCard, RelationTypes.AFFECTS));
-                    break;
-            }
+        cardIds.forEach((relatedCardId) -> {
+            Card relatedCard = cardRepository.findById(relatedCardId).get();
+            relatedCard.getRelatedCards().add(card);
+            card.getRelatedCards().add(relatedCard);
+            cardRepository.save(relatedCard);
         });
-
-        card.setRelatesFrom(relatesFrom);
-        card.setRelatedTo(relatedTo);
     }
 
     private void recoverRelations(Card card){
 
-        HashMap<Integer, CardRelations> cardRelations = new HashMap<>();
+        Set<Card> cardRelations = card.getRelatedCards();
+        card.setRelatedCardIds(new HashSet<>());
 
-        Set<Relation> relatedTo = card.getRelatedTo();
-        Set<Relation> relatesFrom = card.getRelatesFrom();
-
-        relatedTo.forEach((relation -> {
-            if(relation.getRelationType().equals(RelationTypes.AFFECTS)){
-                cardRelations.put(relation.getRelatedTo().getId(), CardRelations.AFFECTS);
-            } else if (relation.getRelationType().equals(RelationTypes.EVOLVES_TO)) {
-                cardRelations.put(relation.getRelatedTo().getId(), CardRelations.EVOLVES_TO);
-            }
-        }));
-
-        relatesFrom.forEach((relation -> {
-            if(relation.getRelationType().equals(RelationTypes.AFFECTS)){
-                cardRelations.put(relation.getRelates().getId(), CardRelations.AFFECTS);
-            } else if (relation.getRelationType().equals(RelationTypes.EVOLVES_TO)) {
-                cardRelations.put(relation.getRelates().getId(), CardRelations.EVOLVES_FROM);
-            }
-        }));
-
-        card.setRelatedCards(cardRelations);
+        cardRelations.forEach((relatedCard -> card.getRelatedCardIds().add(relatedCard.getId())));
     }
 }
