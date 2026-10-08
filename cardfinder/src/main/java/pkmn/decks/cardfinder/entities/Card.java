@@ -2,7 +2,9 @@ package pkmn.decks.cardfinder.entities;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import jakarta.persistence.*;
+import pkmn.decks.cardfinder.constants.CardRelations;
 
+import java.util.HashMap;
 import java.util.Set;
 
 @Entity
@@ -10,20 +12,24 @@ public class Card {
 
     @Id
     @GeneratedValue
-    private Long id;
-    private String cardName;
+    private Integer id;
+    private String name;
     private String cardType;
     private String elementType;
     private String ability;
     private int HP;
 
-    @OneToMany(mappedBy = "card")
+    @Transient
+    private HashMap<Integer, CardRelations> relatedCards;
+
+    @OneToMany(mappedBy = "card", fetch = FetchType.EAGER)
     private Set<Attack> attacks;
 
-    @OneToMany(mappedBy = "relates")
-    private Set<Relation> relates;
 
-    @OneToMany(mappedBy = "relatedTo")
+    @OneToMany(mappedBy = "relates", cascade = CascadeType.ALL)
+    private Set<Relation> relatesFrom;
+
+    @OneToMany(mappedBy = "relatedTo", cascade = CascadeType.ALL)
     private Set<Relation> relatedTo;
 
     private Set<String> keywords;
@@ -32,34 +38,36 @@ public class Card {
     public Card() {
     }
 
-    public Card(Long id, String cardType, String cardName, String elementType, String ability,
-                int HP, Set<String> keywords, Set<Relation> relatedTo, Set<Relation> relates, Set<Attack> attacks) {
+    public Card(Integer id, String cardType, String name, String elementType, String ability,
+                int HP, Set<String> keywords, Set<Relation> relatedTo, Set<Relation> relatesFrom, Set<Attack> attacks,
+                HashMap<Integer, CardRelations> relatedCards) {
         this.id = id;
         this.cardType = cardType;
-        this.cardName = cardName;
+        this.name = name;
         this.elementType = elementType;
         this.ability = ability;
         this.HP = HP;
         this.attacks = attacks;
         this.keywords = keywords;
-        this.relates = relates;
+        this.relatesFrom = relatesFrom;
         this.relatedTo = relatedTo;
+        this.relatedCards = relatedCards;
     }
 
-    public Long getId() {
+    public Integer getId() {
         return id;
     }
 
-    public void setId(Long id) {
+    public void setId(Integer id) {
         this.id = id;
     }
 
-    public String getCardName() {
-        return cardName;
+    public String getName() {
+        return name;
     }
 
-    public void setCardName(String cardName) {
-        this.cardName = cardName;
+    public void setName(String name) {
+        this.name = name;
     }
 
     public String getCardType() {
@@ -102,12 +110,12 @@ public class Card {
         this.keywords = keywords;
     }
 
-    public Set<Relation> getRelates() {
-        return relates;
+    public Set<Relation> getRelatesFrom() {
+        return relatesFrom;
     }
 
-    public void setRelates(Set<Relation> relates) {
-        this.relates = relates;
+    public void setRelatesFrom(Set<Relation> relatesFrom) {
+        this.relatesFrom = relatesFrom;
     }
 
     public Set<Relation> getRelatedTo() {
@@ -124,5 +132,13 @@ public class Card {
 
     public void setAttacks(Set<Attack> attacks) {
         this.attacks = attacks;
+    }
+
+    public HashMap<Integer, CardRelations> getRelatedCards() {
+        return relatedCards;
+    }
+
+    public void setRelatedCards(HashMap<Integer, CardRelations> relatedCards) {
+        this.relatedCards = relatedCards;
     }
 }

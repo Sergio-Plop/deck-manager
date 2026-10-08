@@ -8,7 +8,8 @@ import java.util.List;
 public class Attack {
 
     @Id
-    private Long id;
+    @GeneratedValue
+    private Integer id;
     private String name;
     private String effect;
     private int damage;
@@ -21,7 +22,7 @@ public class Attack {
     public Attack() {
     }
 
-    public Attack(Long id, String name, int damage, List<String> cost, Card card, String effect) {
+    public Attack(Integer id, String name, int damage, List<String> cost, Card card, String effect) {
         this.id = id;
         this.name = name;
         this.damage = damage;
@@ -30,11 +31,11 @@ public class Attack {
         this.effect = effect;
     }
 
-    public Long getId() {
+    public Integer getId() {
         return id;
     }
 
-    public void setId(Long id) {
+    public void setId(Integer id) {
         this.id = id;
     }
 

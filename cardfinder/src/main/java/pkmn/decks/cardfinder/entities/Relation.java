@@ -1,41 +1,49 @@
 package pkmn.decks.cardfinder.entities;
 
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.Id;
-import jakarta.persistence.ManyToOne;
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import jakarta.persistence.*;
+import pkmn.decks.cardfinder.constants.RelationTypes;
 
 @Entity
 public class Relation {
 
     @Id
     @GeneratedValue
-    private Long id;
+    private Integer id;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JsonIgnore
     private Card relates;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JsonIgnore
     private Card relatedTo;
 
-    private String relationType;
+    @Enumerated(EnumType.STRING)
+    private RelationTypes relationType;
 
     public Relation() {
     }
 
-    public Relation(Long id, Card relates, Card relatedTo, String relationType) {
+    public Relation(Integer id, Card relates, Card relatedTo, RelationTypes relationType) {
         this.id = id;
         this.relates = relates;
         this.relatedTo = relatedTo;
         this.relationType = relationType;
     }
 
-    public Long getId() {
+    public Relation(Card relates, Card relatedTo, RelationTypes relationType) {
+        this.relates = relates;
+        this.relatedTo = relatedTo;
+        this.relationType = relationType;
+    }
+
+    public Integer getId() {
         return id;
     }
 
-    public void setId(Long id) {
+    public void setId(Integer id) {
         this.id = id;
     }
 
@@ -55,11 +63,11 @@ public class Relation {
         this.relatedTo = relatedTo;
     }
 
-    public String getRelationType() {
+    public RelationTypes getRelationType() {
         return relationType;
     }
 
-    public void setRelationType(String relationType) {
+    public void setRelationType(RelationTypes relationType) {
         this.relationType = relationType;
     }
 }

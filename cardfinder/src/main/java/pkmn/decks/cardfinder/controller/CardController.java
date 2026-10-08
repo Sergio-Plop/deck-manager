@@ -24,11 +24,11 @@ public class CardController {
 
     @GetMapping(path = "/cards/name/{name}")
     public List<Card> getAllCards(@PathVariable String name) {
-        return cardResource.getAllCards();
+        return cardResource.findByName(name);
     }
 
     @GetMapping(path = "/cards/id/{id}")
-    public Card getAllCards(@PathVariable Long id) {
+    public Card getAllCards(@PathVariable Integer id) {
         return cardResource.findById(id);
     }
 
@@ -38,8 +38,8 @@ public class CardController {
     }
 
     @DeleteMapping(path = "/cards/{id}")
-    public Card postCard(@PathVariable Long id) {
-        return cardResource.de(card);
+    public void postCard(@PathVariable Integer id) {
+        cardResource.deleteCard(id);
     }
 
 

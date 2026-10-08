@@ -1,1 +1,2 @@
-insert into card(id,card_name,card_type,element_type,hp) values(1231, 'Charmander', 'Pokemon', 'Fire', 60);
+insert into card(id,name,card_type,element_type,hp,ability,keywords)
+values(123,'Charmeleon', 'Pokemon', 'Fire', 60, 'When this is used to evolve a pokemon, add a fire energy to your active pokemon', '[Coin,Ramp]');
