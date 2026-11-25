@@ -1,13 +1,8 @@
 package pkmn.decks.deckmanager.entities;
 
-import jakarta.persistence.ElementCollection;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.Id;
-import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.Size;
-import pkmn.decks.deckmanager.annotations.MaxDuplicates;
+import jakarta.persistence.*;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Entity
@@ -15,30 +10,26 @@ public class Deck {
 
     @Id
     @GeneratedValue
-    private Integer id;
+    private Long id;
     private String name;
 
-    @NotNull
-    @Size(max = 20)
-    @MaxDuplicates
-    @ElementCollection
-    private List<CardSnapshot> cardSnapshotList;
+    @OneToMany(
+            mappedBy = "deck",
+            cascade = CascadeType.ALL,
+            orphanRemoval = true
+    )
+    private List<DeckSlot> slots = new ArrayList<>();
 
     public Deck() {
     }
 
-    public Deck(Integer id, String name, List<CardSnapshot> cardSnapshots) {
-        this.id = id;
+    public Deck(String name, List<DeckSlot> slots) {
         this.name = name;
-        this.cardSnapshotList = cardSnapshots;
+        this.slots = slots;
     }
 
-    public Integer getId() {
+    public Long getId() {
         return id;
-    }
-
-    public void setId(Integer id) {
-        this.id = id;
     }
 
     public String getName() {
@@ -49,11 +40,15 @@ public class Deck {
         this.name = name;
     }
 
-    public List<CardSnapshot> getCardList() {
-        return cardSnapshotList;
+    public List<DeckSlot> getSlots() {
+        return slots;
     }
 
-    public void setCardList(List<CardSnapshot> cardSnapshotList) {
-        this.cardSnapshotList = cardSnapshotList;
+    public void setSlots(List<DeckSlot> slots) {
+        this.slots = slots;
+    }
+
+    public void addSlot(DeckSlot slot) {
+        this.slots = slots;
     }
 }

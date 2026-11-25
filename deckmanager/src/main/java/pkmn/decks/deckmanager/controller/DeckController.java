@@ -4,6 +4,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
+import pkmn.decks.deckmanager.dto.DeckDTO;
 import pkmn.decks.deckmanager.entities.Deck;
 import pkmn.decks.deckmanager.manager.DeckService;
 
@@ -28,7 +29,7 @@ public class DeckController {
     }
 
     @PostMapping(path = "/decks")
-    public Deck postDeck(@RequestBody Deck deck) {
+    public DeckDTO postDeck(@RequestBody DeckDTO deck) {
         return deckService.createDeck(deck);
     }
 
