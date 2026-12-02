@@ -1,4 +1,4 @@
-package pkmn.decks.deckmanager.manager;
+package pkmn.decks.deckmanager.service;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 import pkmn.decks.deckmanager.entities.CardSnapshot;

@@ -1,4 +1,4 @@
-package pkmn.decks.deckmanager.manager;
+package pkmn.decks.deckmanager.service;
 
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Component;
@@ -15,11 +15,11 @@ import java.util.stream.Collectors;
 public class DeckService {
 
     private final DeckRepository deckRepository;
-    private final CardSnapshotRepository cardSnapshotRepository;
+    private final CardService cardService;
 
-    public DeckService(DeckRepository deckRepository, CardSnapshotRepository cardSnapshotRepository) {
+    public DeckService(DeckRepository deckRepository, CardService cardService) {
         this.deckRepository = deckRepository;
-        this.cardSnapshotRepository = cardSnapshotRepository;
+        this.cardService = cardService;
     };
 
     @Transactional
@@ -40,9 +40,7 @@ public class DeckService {
                         "Card " + id + " included " + quantity + " times.");
             }
 
-
-            //TODO: crear método de búsqueda de snapshots
-            CardSnapshot card = cardSnapshotRepository.findById(id.intValue()).get();
+            CardSnapshot card = cardService.getOrCreateCardSnapshot(id);
 
             DeckSlot slot = new DeckSlot(newDeck, card, quantity);
 
@@ -56,15 +54,15 @@ public class DeckService {
         return DeckDTO.convertDeck(newDeck);
     }
 
-    public List<Deck> getAllDecks () {
-        return deckRepository.findAll();
+    public List<DeckDTO> getAllDecks () {
+        return deckRepository.findAll().stream().map(DeckDTO::convertDeck).collect(Collectors.toList());
     }
 
-    public Deck findById (Integer id) {
-        return deckRepository.findById(id).get();
+    public DeckDTO findById (Long id) {
+        return DeckDTO.convertDeck(deckRepository.findById(id).get());
     }
 
-    public void deleteDeck(Integer id){
+    public void deleteDeck(Long id){
         deckRepository.deleteById(id);
     }
 }
