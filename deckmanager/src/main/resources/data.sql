@@ -1,0 +1,1 @@
+insert into card_snapshot(id,name) values (1, 'Charmander') on conflict (id) do nothing;

@@ -36,7 +36,6 @@ public class Card {
 
     private Set<String> keywords;
 
-    @JsonCreator
     public Card() {
     }
 

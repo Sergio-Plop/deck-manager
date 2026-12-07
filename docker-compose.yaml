@@ -1,0 +1,68 @@
+services:
+
+  cards-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: pkmn-card-database
+      POSTGRES_USER: sslink
+      POSTGRES_PASSWORD: cardspass
+    ports:
+      - "5433:5432"
+    volumes:
+      - cards-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sslink -d pkmn-card-database"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  deck-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: pkmn-deck-database
+      POSTGRES_USER: sslink
+      POSTGRES_PASSWORD: deckpass
+    ports:
+      - "5434:5432"
+    volumes:
+      - deck-db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U sslink -d pkmn-deck-database"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  cards-service:
+    build: ./cardfinder
+    ports:
+      - "8081:8080"
+    environment:
+      SERVER_PORT: 8080
+      SPRING_DATASOURCE_URL: jdbc:postgresql://cards-db:5432/pkmn-card-database
+      SPRING_DATASOURCE_USERNAME: sslink
+      SPRING_DATASOURCE_PASSWORD: cardspass
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+    depends_on:
+      cards-db:
+        condition: service_healthy
+
+  deck-service:
+    build: ./deckmanager
+    ports:
+      - "8082:8080"
+    environment:
+      SERVER_PORT: 8080
+      SPRING_DATASOURCE_URL: jdbc:postgresql://deck-db:5432/pkmn-deck-database
+      SPRING_DATASOURCE_USERNAME: sslink
+      SPRING_DATASOURCE_PASSWORD: deckpass
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update
+      CARD_SERVICE_BASE_URL: http://cards-service:8080
+    depends_on:
+      deck-db:
+        condition: service_healthy
+      cards-service:
+        condition: service_started
+
+volumes:
+  cards-db-data:
+  deck-db-data:
