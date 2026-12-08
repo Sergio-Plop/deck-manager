@@ -33,7 +33,7 @@ services:
       retries: 5
 
   cards-service:
-    build: ./cardfinder
+    build: ./card-service
     ports:
       - "8081:8080"
     environment:
@@ -47,7 +47,7 @@ services:
         condition: service_healthy
 
   deck-service:
-    build: ./deckmanager
+    build: ./deck-service
     ports:
       - "8082:8080"
     environment:
