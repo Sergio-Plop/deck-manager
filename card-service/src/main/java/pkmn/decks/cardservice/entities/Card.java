@@ -11,7 +11,7 @@ public class Card {
 
     @Id
     @GeneratedValue
-    private Integer id;
+    private Long id;
     private String name;
     private String cardType;
     private String elementType;
@@ -19,7 +19,7 @@ public class Card {
     private int HP;
 
     @Transient
-    private Set<Integer> relatedCardIds;
+    private Set<Long> relatedCardIds;
 
     @OneToMany(mappedBy = "card", fetch = FetchType.EAGER)
     private Set<Attack> attacks;
@@ -38,9 +38,8 @@ public class Card {
     public Card() {
     }
 
-    public Card(Integer id, String cardType, String name, String elementType, String ability,
-                int HP, Set<String> keywords,Set<Attack> attacks, Set<Card> relatedCards, Set<Integer> relatedCardIds) {
-        this.id = id;
+    public Card(String cardType, String name, String elementType, String ability,
+                int HP, Set<String> keywords, Set<Attack> attacks, Set<Card> relatedCards, Set<Long> relatedCardIds) {
         this.cardType = cardType;
         this.name = name;
         this.elementType = elementType;
@@ -52,11 +51,11 @@ public class Card {
         this.relatedCardIds = relatedCardIds;
     }
 
-    public Integer getId() {
+    public Long getId() {
         return id;
     }
 
-    public void setId(Integer id) {
+    public void setId(Long id) {
         this.id = id;
     }
 
@@ -124,11 +123,11 @@ public class Card {
         this.relatedCards = relatedCards;
     }
 
-    public Set<Integer> getRelatedCardIds() {
+    public Set<Long> getRelatedCardIds() {
         return relatedCardIds;
     }
 
-    public void setRelatedCardIds(Set<Integer> relatedCardIds) {
+    public void setRelatedCardIds(Set<Long> relatedCardIds) {
         this.relatedCardIds = relatedCardIds;
     }
 }

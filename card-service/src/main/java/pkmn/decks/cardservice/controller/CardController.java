@@ -4,8 +4,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
-import pkmn.decks.cardservice.entities.Card;
-import pkmn.decks.cardservice.manager.CardResource;
+import pkmn.decks.cardservice.dto.CardRequest;
+import pkmn.decks.cardservice.dto.CardResponse;
+import pkmn.decks.cardservice.service.CardService;
 
 import java.util.List;
 
@@ -15,31 +16,31 @@ public class CardController {
     private Logger logger = LoggerFactory.getLogger(CardController.class);
 
     @Autowired
-    private CardResource cardResource;
+    private CardService cardService;
 
     @GetMapping(path = "/cards")
-    public List<Card> getAllCards() {
-        return cardResource.getAllCards();
+    public List<CardResponse> getAllCards() {
+        return cardService.getAllCards();
     }
 
     @GetMapping(path = "/cards/name/{name}")
-    public List<Card> getAllCards(@PathVariable String name) {
-        return cardResource.findByName(name);
+    public List<CardResponse> getAllCards(@PathVariable String name) {
+        return cardService.findByName(name);
     }
 
-    @GetMapping(path = "/cards/id/{id}")
-    public Card getAllCards(@PathVariable Integer id) {
-        return cardResource.findById(id);
+    @GetMapping(path = "/cards/{id}")
+    public CardResponse getAllCards(@PathVariable Long id) {
+        return cardService.findById(id);
     }
 
     @PostMapping(path = "/cards")
-    public Card postCard(@RequestBody Card card) {
-        return cardResource.createCard(card);
+    public CardResponse postCard(@RequestBody CardRequest card) {
+        return cardService.createCard(card);
     }
 
     @DeleteMapping(path = "/cards/{id}")
-    public void postCard(@PathVariable Integer id) {
-        cardResource.deleteCard(id);
+    public void postCard(@PathVariable Long id) {
+        cardService.deleteCard(id);
     }
 
 
