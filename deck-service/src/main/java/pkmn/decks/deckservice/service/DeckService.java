@@ -2,7 +2,9 @@ package pkmn.decks.deckservice.service;
 
 import jakarta.transaction.Transactional;
 import org.springframework.stereotype.Component;
-import pkmn.decks.deckservice.dto.DeckDTO;
+import pkmn.decks.deckservice.dto.CreateDeckRequest;
+import pkmn.decks.deckservice.dto.DeckResponse;
+import pkmn.decks.deckservice.dto.UpdateDeckRequest;
 import pkmn.decks.deckservice.entities.CardSnapshot;
 import pkmn.decks.deckservice.entities.Deck;
 import pkmn.decks.deckservice.entities.DeckSlot;
@@ -23,11 +25,46 @@ public class DeckService {
     };
 
     @Transactional
-    public DeckDTO createDeck (DeckDTO deck) {
+    public DeckResponse createDeck (CreateDeckRequest deckRequest) {
 
         Deck newDeck = new Deck();
-        List<Long> cardIds = deck.getCardIds();
 
+        fillDeckSlots(newDeck, deckRequest.cardIds());
+
+        newDeck.setName(deckRequest.name());
+
+        deckRepository.save(newDeck);
+
+        return DeckResponse.convertDeck(newDeck);
+    }
+
+    @Transactional
+    public DeckResponse updateDeck (UpdateDeckRequest deckRequest) {
+
+        Deck deck = deckRepository.findById(deckRequest.id()).get();
+
+        deck.getSlots().clear();
+        fillDeckSlots(deck, deckRequest.cardIds());
+        deck.setName(deckRequest.name());
+
+        deckRepository.save(deck);
+
+        return DeckResponse.convertDeck(deck);
+    }
+
+    public List<DeckResponse> getAllDecks () {
+        return deckRepository.findAll().stream().map(DeckResponse::convertDeck).collect(Collectors.toList());
+    }
+
+    public DeckResponse findById (Long id) {
+        return DeckResponse.convertDeck(deckRepository.findById(id).get());
+    }
+
+    public void deleteDeck(Long id){
+        deckRepository.deleteById(id);
+    }
+
+    private void fillDeckSlots (Deck deck, List<Long> cardIds) {
         Map<Long, Integer> cardsWithQuantities = cardIds.stream()
                 .collect(Collectors.groupingBy(
                         Function.identity(),
@@ -42,27 +79,9 @@ public class DeckService {
 
             CardSnapshot card = cardService.getOrCreateCardSnapshot(id);
 
-            DeckSlot slot = new DeckSlot(newDeck, card, quantity);
+            DeckSlot slot = new DeckSlot(deck, card, quantity);
 
-            newDeck.getSlots().add(slot);
+            deck.getSlots().add(slot);
         });
-
-        newDeck.setName(deck.getName());
-
-        deckRepository.save(newDeck);
-
-        return DeckDTO.convertDeck(newDeck);
-    }
-
-    public List<DeckDTO> getAllDecks () {
-        return deckRepository.findAll().stream().map(DeckDTO::convertDeck).collect(Collectors.toList());
-    }
-
-    public DeckDTO findById (Long id) {
-        return DeckDTO.convertDeck(deckRepository.findById(id).get());
-    }
-
-    public void deleteDeck(Long id){
-        deckRepository.deleteById(id);
     }
 }

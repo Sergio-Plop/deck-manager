@@ -4,7 +4,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
-import pkmn.decks.deckservice.dto.DeckDTO;
+import pkmn.decks.deckservice.dto.CreateDeckRequest;
+import pkmn.decks.deckservice.dto.DeckResponse;
 import pkmn.decks.deckservice.service.DeckService;
 
 import java.util.List;
@@ -18,25 +19,22 @@ public class DeckController {
     private DeckService deckService;
 
     @GetMapping(path = "/decks")
-    public List<DeckDTO> getAllDecks() {
+    public List<DeckResponse> getAllDecks() {
         return deckService.getAllDecks();
     }
 
-    @GetMapping(path = "/decks/id/{id}")
-    public DeckDTO getDeck(@PathVariable Long id) {
+    @GetMapping(path = "/decks/{id}")
+    public DeckResponse getDeck(@PathVariable Long id) {
         return deckService.findById(id);
     }
 
     @PostMapping(path = "/decks")
-    public DeckDTO postDeck(@RequestBody DeckDTO deck) {
-        return deckService.createDeck(deck);
+    public DeckResponse postDeck(@RequestBody CreateDeckRequest deckRequest) {
+        return deckService.createDeck(deckRequest);
     }
 
     @DeleteMapping(path = "/decks/{id}")
     public void deleteDeck(@PathVariable Long id) {
         deckService.deleteDeck(id);
     }
-
-
-
 }
