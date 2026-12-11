@@ -8,6 +8,8 @@ import pkmn.decks.deckservice.dto.UpdateDeckRequest;
 import pkmn.decks.deckservice.entities.CardSnapshot;
 import pkmn.decks.deckservice.entities.Deck;
 import pkmn.decks.deckservice.entities.DeckSlot;
+import pkmn.decks.deckservice.exception.DeckNotFoundException;
+import pkmn.decks.deckservice.exception.MaxCopiesExceededException;
 
 import java.util.*;
 import java.util.function.Function;
@@ -39,11 +41,12 @@ public class DeckService {
     }
 
     @Transactional
-    public DeckResponse updateDeck (UpdateDeckRequest deckRequest) {
+    public DeckResponse updateDeck (UpdateDeckRequest deckRequest, Long deckId) {
 
-        Deck deck = deckRepository.findById(deckRequest.id()).get();
+        Deck deck = deckRepository.findById(deckId).orElseThrow(() -> new DeckNotFoundException(deckId));
 
         deck.getSlots().clear();
+        deckRepository.flush();
         fillDeckSlots(deck, deckRequest.cardIds());
         deck.setName(deckRequest.name());
 
@@ -57,7 +60,8 @@ public class DeckService {
     }
 
     public DeckResponse findById (Long id) {
-        return DeckResponse.convertDeck(deckRepository.findById(id).get());
+
+        return DeckResponse.convertDeck(deckRepository.findById(id).orElseThrow(() -> new DeckNotFoundException(id)));
     }
 
     public void deleteDeck(Long id){
@@ -73,8 +77,7 @@ public class DeckService {
 
         cardsWithQuantities.forEach((id, quantity) -> {
             if (quantity > DeckSlot.MAX_COPIES_PER_DECK) {
-                throw new IllegalArgumentException(
-                        "Card " + id + " included " + quantity + " times.");
+                throw new MaxCopiesExceededException(deck.getId(), id, quantity);
             }
 
             CardSnapshot card = cardService.getOrCreateCardSnapshot(id);

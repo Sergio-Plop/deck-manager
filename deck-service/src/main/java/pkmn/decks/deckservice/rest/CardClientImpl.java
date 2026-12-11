@@ -16,7 +16,7 @@ public class CardClientImpl implements CardClient {
     @Override
     public CardDTO fetchCard(Long id) {
         return cardRestClient.get()
-                .uri("/cards/id/{id}", id)
+                .uri("/cards/{id}", id)
                 .retrieve()
                 .body(CardDTO.class);
     }

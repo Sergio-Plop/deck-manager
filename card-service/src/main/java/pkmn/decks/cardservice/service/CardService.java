@@ -60,7 +60,8 @@ public class CardService {
         cardRepository.save(card);
 
         cardIds.forEach((relatedCardId) -> {
-            Card relatedCard = cardRepository.findById(relatedCardId).get();
+            Card relatedCard = cardRepository.findById(relatedCardId)
+                    .orElseThrow(() -> new CardNotFoundException(relatedCardId));
             relatedCard.getRelatedCards().add(card);
             card.getRelatedCards().add(relatedCard);
             cardRepository.save(relatedCard);
