@@ -17,7 +17,7 @@ public record DeckResponse(
                 deck.getId(),
                 deck.getName(),
                 deck.getSlots().stream()
-                        .flatMap(slot -> Collections.nCopies(slot.getQuantity(), slot.getCard().getId())
+                        .flatMap(slot -> Collections.nCopies(slot.getQuantity(), slot.getCard().getCardId())
                                 .stream()).collect(Collectors.toList())
         );
     }

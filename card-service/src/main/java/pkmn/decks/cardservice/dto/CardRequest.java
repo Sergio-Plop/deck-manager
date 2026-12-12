@@ -10,7 +10,7 @@ import java.util.Set;
 public record CardRequest(
         @NotBlank @Size(max = 100) String name,
         @NotBlank String cardType,
-        @NotBlank String elementType,
+        String elementType,
         @Min(0) int hp,
         String ability,
         Set<String> keywords,
@@ -21,7 +21,7 @@ public record CardRequest(
         card.setName(name);
         card.setCardType(cardType);
         card.setElementType(elementType);
-        card.setHP(hp);
+        card.setHp(hp);
         card.setAbility(ability);
         card.setKeywords(keywords);
         card.setRelatedCardIds(relatedCardIds);

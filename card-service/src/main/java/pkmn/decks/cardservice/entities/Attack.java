@@ -1,6 +1,10 @@
 package pkmn.decks.cardservice.entities;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotNull;
+import org.hibernate.annotations.JdbcTypeCode;
+import org.hibernate.type.SqlTypes;
+import pkmn.decks.cardservice.constants.EnergyType;
 
 import java.util.List;
 
@@ -8,21 +12,26 @@ import java.util.List;
 public class Attack {
 
     @Id
-    @GeneratedValue
-    private Integer id;
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+    @NotNull
     private String name;
     private String effect;
-    private int damage;
+    private Integer damage;
 
+    @NotNull
     @ManyToOne
     private Card card;
 
-    private List<String> cost;
+    @JdbcTypeCode(SqlTypes.ARRAY)
+    @Enumerated(EnumType.STRING)
+    @Column(columnDefinition = "text[]")
+    private List<EnergyType> cost;
 
     public Attack() {
     }
 
-    public Attack(Integer id, String name, int damage, List<String> cost, Card card, String effect) {
+    public Attack(Long id, String name, int damage, List<EnergyType> cost, Card card, String effect) {
         this.id = id;
         this.name = name;
         this.damage = damage;
@@ -31,11 +40,11 @@ public class Attack {
         this.effect = effect;
     }
 
-    public Integer getId() {
+    public Long getId() {
         return id;
     }
 
-    public void setId(Integer id) {
+    public void setId(Long id) {
         this.id = id;
     }
 
@@ -55,11 +64,11 @@ public class Attack {
         this.damage = damage;
     }
 
-    public List<String> getCost() {
+    public List<EnergyType> getCost() {
         return cost;
     }
 
-    public void setCost(List<String> cost) {
+    public void setCost(List<EnergyType> cost) {
         this.cost = cost;
     }
 

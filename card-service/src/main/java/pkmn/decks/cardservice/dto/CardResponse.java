@@ -19,7 +19,7 @@ public record CardResponse(
                 card.getName(),
                 card.getCardType(),
                 card.getElementType(),
-                card.getHP(),
+                card.getHp(),
                 card.getKeywords(),
                 card.getRelatedCardIds()
         );
